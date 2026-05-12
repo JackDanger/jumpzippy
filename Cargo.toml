@@ -1,0 +1,26 @@
+[package]
+name = "jumpzippy"
+version = "0.0.1"
+edition = "2021"
+description = "Pure-Rust BCJ (Branch/Call/Jump) filters for x86/ARM/ARM-Thumb/PPC/IA64/SPARC, part of the 7zippy umbrella"
+license = "Zlib"
+repository = "https://github.com/JackDanger/jumpzippy"
+authors = ["Jack Danger Canty"]
+build = "build.rs"
+
+[dependencies]
+thiserror = "1"
+# Phase 1 wrapper backend: lzma-rust2 provides the BCJ filter implementations.
+# Phase 2 will replace these with jumpzippy's own SIMD-optimized native implementations.
+lzma-rust2 = { version = "0.16", features = ["encoder"] }
+
+[dev-dependencies]
+criterion = { version = "0.5", features = ["html_reports"] }
+
+[[bench]]
+name = "encode"
+harness = false
+
+[[bench]]
+name = "decode"
+harness = false
