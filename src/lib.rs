@@ -4,10 +4,10 @@
 //! branch offsets to absolute addresses, making byte patterns more repetitive
 //! and thus improving subsequent compression (typically LZMA).
 //!
-//! ## Phase 1
+//! ## Backends
 //!
-//! Phase 1 wraps `lzma-rust2`'s battle-tested BCJ filter implementations.
-//! Phase 2 will replace these with native SIMD-optimized implementations.
+//! [`x86`] runs jumpzippy's native single-pass transform (Phase 2). The
+//! other ISAs still wrap `lzma-rust2`'s BCJ filters (Phase 1).
 //!
 //! ## Supported architectures
 //!

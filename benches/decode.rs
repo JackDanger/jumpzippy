@@ -22,6 +22,9 @@ fn bench_decode(c: &mut Criterion) {
     group.bench_function("bcj_x86_64k", |b| {
         b.iter(|| jumpzippy::x86::decode(black_box(&encoded_x86), 0));
     });
+    group.bench_function("bcj_x86_64k_reference", |b| {
+        b.iter(|| jumpzippy::x86::reference::decode(black_box(&encoded_x86), 0));
+    });
     group.bench_function("bcj_arm_64k", |b| {
         b.iter(|| jumpzippy::arm::decode(black_box(&encoded_arm), 0));
     });
