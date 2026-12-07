@@ -1,12 +1,12 @@
 # jumpzippy STATUS
 
-**Current focus:** Phase 2 started — x86 is native (F50, 2026-12-05: filter 1.9–5.4× faster than the Phase 1 path, bcj_x86 lane wall 1.449× → 1.402× vs 7zz; receipt [docs/F50-bcj-decode-wall.md](docs/F50-bcj-decode-wall.md)). ARM native (2026-12-07, every section ≤ 0.45× the vendored 7-Zip C: [study/arm.md](study/arm.md)). The FFI anchor (vendored 7-Zip C in `external/7zip`, `--features ffi-anchor`) is the per-section floor: [study/ffi-anchor.md](study/ffi-anchor.md). Remaining on lzma-rust2: ARM-Thumb, PPC, IA-64, SPARC. x86 realigned: dense 2.9× → 0.89–0.94× C, exe 0.31×, scan 0.16× ([study/x86.md](study/x86.md)).
+**Current focus:** Phase 2 started — x86 is native (F50, 2026-12-05: filter 1.9–5.4× faster than the Phase 1 path, bcj_x86 lane wall 1.449× → 1.402× vs 7zz; receipt [docs/F50-bcj-decode-wall.md](docs/F50-bcj-decode-wall.md)). ARM native (2026-12-07, every section ≤ 0.45× the vendored 7-Zip C: [study/arm.md](study/arm.md)). The FFI anchor (vendored 7-Zip C in `external/7zip`, `--features ffi-anchor`) is the per-section floor: [study/ffi-anchor.md](study/ffi-anchor.md). ARM-Thumb native (0.19–0.47× C, [study/armt.md](study/armt.md)). Remaining on lzma-rust2: PPC, IA-64, SPARC. x86 realigned: dense 2.9× → 0.89–0.94× C, exe 0.31×, scan 0.16× ([study/x86.md](study/x86.md)).
 
 | Piece | Status |
 |---|---|
 | x86 encode/decode | ✅ native 64-byte-window NEON/SSE2 scan + `tz` hit walk; every section ≤ 0.94× the 7-Zip C wall ([study/x86.md](study/x86.md)); byte-identical to C, `x86::reference` and 7zz |
 | ARM encode/decode | ✅ native 64-byte block scan + branchless vector convert; 0.30–0.45× the 7-Zip C wall on every section ([study/arm.md](study/arm.md)); byte-identical to C and `arm::reference` |
-| ARM-Thumb encode/decode | ✅ (lzma-rust2 backend) |
+| ARM-Thumb encode/decode | ✅ native stateless 64-byte blocks (vector scan + branchless compose); 0.19–0.47× the 7-Zip C wall ([study/armt.md](study/armt.md)) |
 | PowerPC encode/decode | ✅ (lzma-rust2 backend) |
 | IA-64 encode/decode | ✅ (lzma-rust2 backend) |
 | SPARC encode/decode | ✅ (lzma-rust2 backend) |

@@ -145,6 +145,8 @@ impl Isa {
             (Isa::X86, false) => x86::decode_in_place,
             (Isa::Arm, true) => arm::encode_in_place,
             (Isa::Arm, false) => arm::decode_in_place,
+            (Isa::ArmThumb, true) => arm_thumb::encode_in_place,
+            (Isa::ArmThumb, false) => arm_thumb::decode_in_place,
             _ => return None,
         })
     }
@@ -158,6 +160,8 @@ impl Isa {
             (Isa::X86, false) => x86::reference::decode,
             (Isa::Arm, true) => arm::reference::encode,
             (Isa::Arm, false) => arm::reference::decode,
+            (Isa::ArmThumb, true) => arm_thumb::reference::encode,
+            (Isa::ArmThumb, false) => arm_thumb::reference::decode,
             _ => return None,
         })
     }
