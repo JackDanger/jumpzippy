@@ -7,12 +7,24 @@ license = "Zlib"
 repository = "https://github.com/JackDanger/jumpzippy"
 authors = ["Jack Danger Canty"]
 build = "build.rs"
+# The vendored 7-Zip C sources are a bench/test-only oracle; never shipped.
+exclude = ["external/", "study/"]
 
 [dependencies]
 thiserror = "1"
 # Phase 1 wrapper backend: lzma-rust2 provides the BCJ filter implementations.
 # Phase 2 will replace these with jumpzippy's own SIMD-optimized native implementations.
 lzma-rust2 = { version = "0.16", features = ["encoder"] }
+
+[features]
+# Bench-only: compile the vendored 7-Zip C branch converters (external/7zip,
+# git submodule) via build.rs and expose them to benches/ffi + the oracle
+# tests. The FFI path is a measurement/byte-identity oracle, never the
+# production path — the library itself never calls it.
+ffi-anchor = ["dep:cc"]
+
+[build-dependencies]
+cc = { version = "1.2", optional = true }
 
 [dev-dependencies]
 criterion = { version = "0.5", features = ["html_reports"] }
@@ -24,3 +36,17 @@ harness = false
 [[bench]]
 name = "decode"
 harness = false
+
+[[bench]]
+name = "ffi_anchor"
+harness = false
+required-features = ["ffi-anchor"]
+
+[[bench]]
+name = "section_grid"
+harness = false
+required-features = ["ffi-anchor"]
+
+[[test]]
+name = "ffi_oracle"
+required-features = ["ffi-anchor"]
