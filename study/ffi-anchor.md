@@ -323,8 +323,8 @@ other five lzma-rust2).
 - **x86, the "landed" native template, isn't at the floor.** The SWAR scan
   section is 0.58× C, but the **dense convert section is 2.9× C** and exe is
   1.02–1.03× C on decode. Its per-site state machine (prevMask shift, the re-convert
-  loop, byte stores) costs about 18 cycles per site against the C's 6. x86 has to
-  be realigned like the others (tracked in `study/x86.md`).
+  loop, byte stores) costs about 18 cycles per site against the C's 6. x86 has since
+  been realigned to 0.16–0.94× C on every section (`study/x86.md`).
 - Every lzma-rust2 path is above the floor on every section. On the scan
   section that is the 4 KiB staging and the bounds-checked byte loop F50 found
   for x86. The 16 MiB encode API cells grow 2–9× because `BcjWriter`'s
