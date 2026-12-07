@@ -6,8 +6,8 @@
 //!
 //! ## Backends
 //!
-//! [`x86`] runs jumpzippy's native single-pass transform (Phase 2). The
-//! other ISAs still wrap `lzma-rust2`'s BCJ filters (Phase 1).
+//! [`x86`] and [`arm`] run jumpzippy's native single-pass in-place transforms
+//! (Phase 2). The other ISAs still wrap `lzma-rust2`'s BCJ filters (Phase 1).
 //!
 //! ## Supported architectures
 //!

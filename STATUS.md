@@ -1,16 +1,17 @@
 # jumpzippy STATUS
 
-**Current focus:** Phase 2 started — x86 is native (F50, 2026-12-05: filter 1.9–5.4× faster than the Phase 1 path, bcj_x86 lane wall 1.449× → 1.402× vs 7zz; receipt [docs/F50-bcj-decode-wall.md](docs/F50-bcj-decode-wall.md)). Other ISAs still on lzma-rust2.
+**Current focus:** Phase 2 started — x86 is native (F50, 2026-12-05: filter 1.9–5.4× faster than the Phase 1 path, bcj_x86 lane wall 1.449× → 1.402× vs 7zz; receipt [docs/F50-bcj-decode-wall.md](docs/F50-bcj-decode-wall.md)). ARM native (2026-12-07, every section ≤ 0.45× the vendored 7-Zip C: [study/arm.md](study/arm.md)). The FFI anchor (vendored 7-Zip C in `external/7zip`, `--features ffi-anchor`) is the per-section floor: [study/ffi-anchor.md](study/ffi-anchor.md). Remaining on lzma-rust2: ARM-Thumb, PPC, IA-64, SPARC. x86's dense convert section is still 2.9× C, so it needs realigning.
 
 | Piece | Status |
 |---|---|
 | x86 encode/decode | ✅ native single-pass in-place + SWAR scan; byte-identical to lzma-rust2 (`x86::reference`) and 7zz |
-| ARM encode/decode | ✅ (lzma-rust2 backend) |
+| ARM encode/decode | ✅ native 64-byte block scan + branchless vector convert; 0.30–0.45× the 7-Zip C wall on every section ([study/arm.md](study/arm.md)); byte-identical to C and `arm::reference` |
 | ARM-Thumb encode/decode | ✅ (lzma-rust2 backend) |
 | PowerPC encode/decode | ✅ (lzma-rust2 backend) |
 | IA-64 encode/decode | ✅ (lzma-rust2 backend) |
 | SPARC encode/decode | ✅ (lzma-rust2 backend) |
 | unit tests (all variants) | ✅ |
+| C oracle (`tests/ffi_oracle.rs`, `--features ffi-anchor`) | ✅ all six ISAs byte-identical to 7-Zip 26.06 C on every aligned pc |
 | oracle (round-trip vs 7zz) | 🟡 x86: encode == 7zz's stored BCJ stream on the 12 census members (manual receipt, F50) |
 | SIMD optimization (Phase 2) | ⬜ |
 | bench | 🟡 criterion decode (native vs reference) + `examples/x86_wall.rs` filter wall |

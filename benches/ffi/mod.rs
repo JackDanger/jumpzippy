@@ -143,6 +143,8 @@ impl Isa {
         Some(match (self, encode) {
             (Isa::X86, true) => x86::encode_in_place,
             (Isa::X86, false) => x86::decode_in_place,
+            (Isa::Arm, true) => arm::encode_in_place,
+            (Isa::Arm, false) => arm::decode_in_place,
             _ => return None,
         })
     }
@@ -154,6 +156,8 @@ impl Isa {
         Some(match (self, encode) {
             (Isa::X86, true) => x86::reference::encode,
             (Isa::X86, false) => x86::reference::decode,
+            (Isa::Arm, true) => arm::reference::encode,
+            (Isa::Arm, false) => arm::reference::decode,
             _ => return None,
         })
     }
