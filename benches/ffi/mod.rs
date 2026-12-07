@@ -137,7 +137,8 @@ impl Isa {
         }
     }
 
-    /// jumpzippy's native in-place entry point, once the ISA has one.
+    /// jumpzippy's native in-place entry point (every ISA is native now;
+    /// `Option` kept so a future ISA can land before its native path).
     pub fn rust_in_place(self, encode: bool) -> Option<fn(&mut [u8], u64)> {
         use jumpzippy::*;
         Some(match (self, encode) {
@@ -149,14 +150,15 @@ impl Isa {
             (Isa::ArmThumb, false) => arm_thumb::decode_in_place,
             (Isa::Sparc, true) => sparc::encode_in_place,
             (Isa::Sparc, false) => sparc::decode_in_place,
+            (Isa::Ia64, true) => ia64::encode_in_place,
+            (Isa::Ia64, false) => ia64::decode_in_place,
             (Isa::Ppc, true) => ppc::encode_in_place,
             (Isa::Ppc, false) => ppc::decode_in_place,
-            _ => return None,
         })
     }
 
-    /// The Phase 1 `lzma_rust2` streaming backend, once the ISA keeps one
-    /// as `reference` (i.e. after it went native).
+    /// The Phase 1 `lzma_rust2` streaming backend each native ISA keeps as
+    /// `reference`.
     pub fn reference(self, encode: bool) -> Option<VecFn> {
         use jumpzippy::*;
         Some(match (self, encode) {
@@ -168,9 +170,10 @@ impl Isa {
             (Isa::ArmThumb, false) => arm_thumb::reference::decode,
             (Isa::Sparc, true) => sparc::reference::encode,
             (Isa::Sparc, false) => sparc::reference::decode,
+            (Isa::Ia64, true) => ia64::reference::encode,
+            (Isa::Ia64, false) => ia64::reference::decode,
             (Isa::Ppc, true) => ppc::reference::encode,
             (Isa::Ppc, false) => ppc::reference::decode,
-            _ => return None,
         })
     }
 }
