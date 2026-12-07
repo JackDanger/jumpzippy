@@ -147,6 +147,10 @@ impl Isa {
             (Isa::Arm, false) => arm::decode_in_place,
             (Isa::ArmThumb, true) => arm_thumb::encode_in_place,
             (Isa::ArmThumb, false) => arm_thumb::decode_in_place,
+            (Isa::Sparc, true) => sparc::encode_in_place,
+            (Isa::Sparc, false) => sparc::decode_in_place,
+            (Isa::Ppc, true) => ppc::encode_in_place,
+            (Isa::Ppc, false) => ppc::decode_in_place,
             _ => return None,
         })
     }
@@ -162,6 +166,10 @@ impl Isa {
             (Isa::Arm, false) => arm::reference::decode,
             (Isa::ArmThumb, true) => arm_thumb::reference::encode,
             (Isa::ArmThumb, false) => arm_thumb::reference::decode,
+            (Isa::Sparc, true) => sparc::reference::encode,
+            (Isa::Sparc, false) => sparc::reference::decode,
+            (Isa::Ppc, true) => ppc::reference::encode,
+            (Isa::Ppc, false) => ppc::reference::decode,
             _ => return None,
         })
     }

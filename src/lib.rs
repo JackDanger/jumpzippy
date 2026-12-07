@@ -6,8 +6,8 @@
 //!
 //! ## Backends
 //!
-//! [`x86`], [`arm`] and [`arm_thumb`] run jumpzippy's native single-pass in-place transforms
-//! (Phase 2). The other ISAs still wrap `lzma-rust2`'s BCJ filters (Phase 1).
+//! [`x86`], [`arm`], [`arm_thumb`], [`ppc`] and [`sparc`] run jumpzippy's native single-pass in-place transforms
+//! (Phase 2). [`ia64`] still wraps `lzma-rust2`'s BCJ filters (Phase 1).
 //!
 //! ## Supported architectures
 //!
