@@ -221,3 +221,19 @@ index 41a0f7c..88b9691 100644
 - So the BCJ lanes reach ≤ 1.00× once the LZMA2 decode band does (lazippy) and the
   umbrella lands the in-place hop (7zippy). jumpzippy now offers the in-place
   entry points the hop needs, for all six ISAs.
+
+## Update 2026-12-08 — the lever as a 7zippy PR (JackDanger/7zippy#87, draft)
+
+7zippy `main` (`2fef092`) already moves a stream that has a single consumer instead of
+cloning it. #87 adds only the in-place half: `Coder::decode_owned` and
+`BcjCoder → <isa>::decode_in_place`. Same 12 members and same method as above,
+7zippy `main` vs #87, both built on this branch:
+
+| lane | main / 7zz | #87 / 7zz | #87 / main |
+|---|---:|---:|---:|
+| lzma2 | 1.378 | 1.378 | 1.000 |
+| x86 | 1.383 | 1.344 | 0.972 |
+| arm | 1.405 | 1.367 | 0.973 |
+
+The 7zippy workspace passes (248 / 0). #87 stays a draft until this PR merges,
+because 7zippy's CI clones jumpzippy `main`.
