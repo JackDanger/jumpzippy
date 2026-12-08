@@ -7,6 +7,8 @@ BCJ filters are pre-conditioners used in 7z archives before LZMA/LZMA2 compressi
 They convert architecture-specific relative branch offsets to absolute addresses,
 increasing byte repetition and improving compression ratio.
 
+All six transforms are native, single-pass and in-place (`<isa>::{encode,decode}_in_place`),
+and each is at or under the vendored 7-Zip C converter on every section (see `study/`).
 See [STATUS.md](./STATUS.md) for the current implementation state.
 
 ## Usage
@@ -38,4 +40,9 @@ assert_eq!(decoded, data);
 cargo build
 cargo test
 cargo bench --no-run   # verify bench targets compile
+
+# FFI anchor (bench/test-only 7-Zip C oracle):
+git submodule update --init --depth 1 external/7zip
+cargo test --release --features ffi-anchor --test ffi_oracle
+cargo bench --features ffi-anchor --bench section_grid -- arm
 ```

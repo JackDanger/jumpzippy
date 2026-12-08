@@ -51,15 +51,98 @@ that each one does what it claims:
 | `exe` | ISA-shaped stream with about 1 site in 10 slots, the realistic mix |
 | `text` | ASCII prose and markup, what BCJ lanes see on non-code members |
 
-## Table A — criterion (`benches/ffi_anchor.rs`), exe + text, 1/4/16 MiB, 5 seeds
+## Table A (final) — criterion, all six native (2026-12-08)
+
+The same bench after every transform went native. **Every cell is at or under the C:
+0.15–0.91× (the worst is IA-64 enc/exe/1 MiB at 0.91×).** The per-section grids
+(scan/dense too) are in `study/{x86,arm,armt,ppc,ia64,sparc}.md`, and the umbrella and
+census lanes in `study/census-lanes.md`.
+
+| isa | dir | shape | size | C ms | rust in-place ms | rust API ms | rust/C |
+|---|---|---|---:|---:|---:|---:|---:|
+| x86 | dec | exe | 1MiB | 5.07 | 1.58 | 3.41 | 0.31x |
+| x86 | dec | exe | 4MiB | 20.30 | 6.33 | 12.84 | 0.31x |
+| x86 | dec | exe | 16MiB | 81.01 | 25.86 | 46.97 | 0.32x |
+| x86 | dec | text | 1MiB | 1.29 | 0.21 | 1.95 | 0.16x |
+| x86 | dec | text | 4MiB | 5.21 | 0.94 | 7.50 | 0.18x |
+| x86 | dec | text | 16MiB | 21.17 | 3.87 | 26.10 | 0.18x |
+| x86 | enc | exe | 1MiB | 4.85 | 1.56 | 3.30 | 0.32x |
+| x86 | enc | exe | 4MiB | 19.41 | 6.27 | 13.21 | 0.32x |
+| x86 | enc | exe | 16MiB | 77.56 | 25.11 | 52.21 | 0.32x |
+| x86 | enc | text | 1MiB | 1.29 | 0.20 | 1.93 | 0.16x |
+| x86 | enc | text | 4MiB | 5.24 | 0.93 | 7.79 | 0.18x |
+| x86 | enc | text | 16MiB | 21.37 | 3.86 | 31.92 | 0.18x |
+| arm | dec | exe | 1MiB | 1.37 | 0.60 | 2.35 | 0.44x |
+| arm | dec | exe | 4MiB | 5.50 | 2.46 | 9.33 | 0.45x |
+| arm | dec | exe | 16MiB | 22.40 | 9.64 | 31.61 | 0.43x |
+| arm | dec | text | 1MiB | 0.52 | 0.19 | 1.93 | 0.36x |
+| arm | dec | text | 4MiB | 2.06 | 0.89 | 7.53 | 0.43x |
+| arm | dec | text | 16MiB | 8.17 | 3.70 | 26.61 | 0.45x |
+| arm | enc | exe | 1MiB | 1.37 | 0.55 | 2.20 | 0.40x |
+| arm | enc | exe | 4MiB | 5.50 | 2.19 | 9.11 | 0.40x |
+| arm | enc | exe | 16MiB | 22.09 | 8.70 | 35.06 | 0.39x |
+| arm | enc | text | 1MiB | 0.57 | 0.19 | 2.00 | 0.33x |
+| arm | enc | text | 4MiB | 2.28 | 0.89 | 7.81 | 0.39x |
+| arm | enc | text | 16MiB | 9.13 | 3.74 | 29.40 | 0.41x |
+| armt | dec | exe | 1MiB | 3.11 | 1.45 | 3.17 | 0.46x |
+| armt | dec | exe | 4MiB | 12.44 | 5.80 | 12.49 | 0.47x |
+| armt | dec | exe | 16MiB | 49.89 | 23.17 | 44.63 | 0.46x |
+| armt | dec | text | 1MiB | 1.38 | 0.27 | 1.96 | 0.20x |
+| armt | dec | text | 4MiB | 5.52 | 1.15 | 7.87 | 0.21x |
+| armt | dec | text | 16MiB | 22.05 | 4.57 | 28.74 | 0.21x |
+| armt | enc | exe | 1MiB | 3.12 | 1.43 | 3.10 | 0.46x |
+| armt | enc | exe | 4MiB | 12.45 | 5.73 | 12.83 | 0.46x |
+| armt | enc | exe | 16MiB | 49.99 | 22.86 | 48.76 | 0.46x |
+| armt | enc | text | 1MiB | 1.39 | 0.27 | 2.03 | 0.20x |
+| armt | enc | text | 4MiB | 5.53 | 1.15 | 8.04 | 0.21x |
+| armt | enc | text | 16MiB | 22.04 | 4.62 | 31.96 | 0.21x |
+| ppc | dec | exe | 1MiB | 2.07 | 0.68 | 2.37 | 0.33x |
+| ppc | dec | exe | 4MiB | 8.25 | 2.80 | 9.40 | 0.34x |
+| ppc | dec | exe | 16MiB | 32.98 | 11.23 | 32.82 | 0.34x |
+| ppc | dec | text | 1MiB | 1.31 | 0.20 | 1.97 | 0.15x |
+| ppc | dec | text | 4MiB | 5.28 | 0.93 | 7.45 | 0.18x |
+| ppc | dec | text | 16MiB | 21.04 | 3.76 | 30.32 | 0.18x |
+| ppc | enc | exe | 1MiB | 1.96 | 0.66 | 2.43 | 0.34x |
+| ppc | enc | exe | 4MiB | 7.75 | 2.72 | 9.84 | 0.35x |
+| ppc | enc | exe | 16MiB | 30.80 | 10.82 | 36.60 | 0.35x |
+| ppc | enc | text | 1MiB | 1.35 | 0.20 | 1.96 | 0.15x |
+| ppc | enc | text | 4MiB | 5.38 | 0.92 | 7.97 | 0.17x |
+| ppc | enc | text | 16MiB | 21.53 | 3.82 | 29.07 | 0.18x |
+| ia64 | dec | exe | 1MiB | 1.84 | 1.55 | 3.11 | 0.84x |
+| ia64 | dec | exe | 4MiB | 7.42 | 6.21 | 12.74 | 0.84x |
+| ia64 | dec | exe | 16MiB | 29.82 | 25.02 | 46.54 | 0.84x |
+| ia64 | dec | text | 1MiB | 1.09 | 0.74 | 2.41 | 0.68x |
+| ia64 | dec | text | 4MiB | 4.37 | 3.03 | 9.62 | 0.69x |
+| ia64 | dec | text | 16MiB | 17.54 | 12.17 | 38.31 | 0.69x |
+| ia64 | enc | exe | 1MiB | 1.85 | 1.68 | 3.39 | 0.91x |
+| ia64 | enc | exe | 4MiB | 7.40 | 6.66 | 13.99 | 0.90x |
+| ia64 | enc | exe | 16MiB | 29.76 | 26.80 | 52.69 | 0.90x |
+| ia64 | enc | text | 1MiB | 1.08 | 0.82 | 2.49 | 0.76x |
+| ia64 | enc | text | 4MiB | 4.36 | 3.36 | 10.29 | 0.77x |
+| ia64 | enc | text | 16MiB | 17.53 | 13.54 | 40.51 | 0.77x |
+| sparc | dec | exe | 1MiB | 2.01 | 1.01 | 2.71 | 0.50x |
+| sparc | dec | exe | 4MiB | 7.99 | 4.03 | 10.61 | 0.50x |
+| sparc | dec | exe | 16MiB | 31.92 | 15.87 | 37.73 | 0.50x |
+| sparc | dec | text | 1MiB | 1.16 | 0.37 | 2.11 | 0.31x |
+| sparc | dec | text | 4MiB | 4.60 | 1.48 | 8.15 | 0.32x |
+| sparc | dec | text | 16MiB | 18.20 | 5.85 | 29.97 | 0.32x |
+| sparc | enc | exe | 1MiB | 2.69 | 0.98 | 2.74 | 0.37x |
+| sparc | enc | exe | 4MiB | 10.78 | 3.99 | 11.26 | 0.37x |
+| sparc | enc | exe | 16MiB | 42.94 | 15.84 | 42.68 | 0.37x |
+| sparc | enc | text | 1MiB | 1.16 | 0.37 | 2.19 | 0.31x |
+| sparc | enc | text | 4MiB | 4.60 | 1.48 | 8.66 | 0.32x |
+| sparc | enc | text | 16MiB | 18.23 | 5.87 | 34.60 | 0.32x |
+
+## Table A0 — the same bench at Phase 1 (only x86 F50 + ARM native)
+
 
 `cargo bench --features ffi-anchor --bench ffi_anchor && python3 -I scripts/ffi_table.py`.
 One iteration transforms all 5 seeds' sectors, so each cell is 5 × size. Median
 point estimate. `c` and `rust in-place` are in place, with the scratch refresh in
 untimed setup. `rust API` is the public `&[u8] -> Vec<u8>` call (alloc +
 copy + filter), and for an ISA without a native path it is the Phase 1
-lzma-rust2 `BcjReader`/`BcjWriter`. This run already includes native ARM (Phase 1).
-The other five rows are the "current walls" listed by the brief.
+lzma-rust2 `BcjReader`/`BcjWriter`. At that commit native ARM had just landed. The other rows are the
+"current walls" the brief asked for (x86 F50 shape, lzma-rust2 for the rest).
 
 | isa | dir | shape | size | C ms | rust in-place ms | rust API ms | rust/C |
 |---|---|---|---:|---:|---:|---:|---:|
