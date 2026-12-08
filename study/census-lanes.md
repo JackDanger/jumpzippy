@@ -252,3 +252,19 @@ lazippier `8d45a33`). Re-run on fresh GitHub clones (lazippy `4a7a6cb`, lazippie
 
 With #87 both BCJ lanes sit **below** the LZMA2-only band (1.065×). The rest of the
 distance to 1.00× is LZMA2 decode (lazippy), about 6.5 %.
+
+### The LZMA2 lane: xzippy `perf/ffi-anchor-lzma2` (2026-12-08)
+
+That remaining 6.5 % is closed in xzippy (lazippier) on branch
+`perf/ffi-anchor-lzma2`. An FFI anchor against 7-Zip's `LzmaDec.c` and
+`Asm/arm64/LzmaDecOpt.S` found the gap and measured each step; the receipts
+are in that repo's `study/ffi-anchor.md`. Same 12 members, median of 5,
+#87 on lazippier `main` vs #87 on the branch at `6cc6ec4`, two runs:
+
+| lane | lazippier main / 7zz | branch / 7zz (run 1) | branch / 7zz (run 2) |
+|---|---:|---:|---:|
+| lzma2 | 1.064 | 0.985 | 0.984 |
+| x86 | 1.037 | 0.962 | 0.962 |
+| arm | 1.055 | 0.976 | 0.982 |
+
+With #87 plus the xzippy branch, every BCJ lane decodes at or under 1.00× of 7zz.
