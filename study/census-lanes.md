@@ -237,3 +237,18 @@ cloning it. #87 adds only the in-place half: `Coder::decode_owned` and
 
 The 7zippy workspace passes (248 / 0). #87 stays a draft until this PR merges,
 because 7zippy's CI clones jumpzippy `main`.
+
+### Re-measure on fresh siblings (2026-12-08)
+
+The 1.378× band above came from stale local sibling checkouts (lazippy `49ff54d`,
+lazippier `8d45a33`). Re-run on fresh GitHub clones (lazippy `4a7a6cb`, lazippier
+`246d72d`, 7zippy `main` `2fef092` vs #87 applied on it), same 12 members, median of 5:
+
+| lane | main / 7zz | #87 / 7zz | #87 / main |
+|---|---:|---:|---:|
+| lzma2 | 1.064 | 1.065 | 1.002 |
+| x86 | 1.077 | 1.040 | 0.965 |
+| arm | 1.101 | 1.060 | 0.963 |
+
+With #87 both BCJ lanes sit **below** the LZMA2-only band (1.065×). The rest of the
+distance to 1.00× is LZMA2 decode (lazippy), about 6.5 %.
