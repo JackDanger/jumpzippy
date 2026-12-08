@@ -9,7 +9,7 @@
 
 pub mod shapes;
 
-use std::os::raw::c_uint;
+use std::os::raw::{c_int, c_uint};
 
 pub type VecFn = fn(&[u8], u64) -> Vec<u8>;
 type ConvFn = unsafe extern "C" fn(data: *mut u8, size: usize, pc: u32) -> *mut u8;
@@ -32,6 +32,16 @@ extern "C" {
     fn z7_BranchConv_IA64_Enc(data: *mut u8, size: usize, pc: u32) -> *mut u8;
     fn z7_BranchConv_ARM64_Dec(data: *mut u8, size: usize, pc: u32) -> *mut u8;
     fn z7_BranchConv_ARM64_Enc(data: *mut u8, size: usize, pc: u32) -> *mut u8;
+
+    // xz 5.6 simple filters (external/xz, via benches/ffi/xz_shim.c). One
+    // in-place entry per ISA; `is_encoder` selects the direction, like
+    // upstream's generic coder. Returns bytes processed.
+    fn jz_xz_x86(buf: *mut u8, size: usize, now_pos: u32, is_encoder: c_int) -> usize;
+    fn jz_xz_arm(buf: *mut u8, size: usize, now_pos: u32, is_encoder: c_int) -> usize;
+    fn jz_xz_armthumb(buf: *mut u8, size: usize, now_pos: u32, is_encoder: c_int) -> usize;
+    fn jz_xz_powerpc(buf: *mut u8, size: usize, now_pos: u32, is_encoder: c_int) -> usize;
+    fn jz_xz_sparc(buf: *mut u8, size: usize, now_pos: u32, is_encoder: c_int) -> usize;
+    fn jz_xz_ia64(buf: *mut u8, size: usize, now_pos: u32, is_encoder: c_int) -> usize;
 
     // Delta.c
     fn Delta_Init(state: *mut u8);
@@ -115,6 +125,34 @@ impl Isa {
     pub fn c(self, encode: bool, data: &[u8], pc: u32) -> Vec<u8> {
         let mut v = data.to_vec();
         self.c_in_place(encode, &mut v, pc);
+        v
+    }
+
+    /// The xz 5.6 simple filter, in place, one whole-stream call with the
+    /// fresh state `lzma_simple_coder_init` hands the first buffer.
+    /// Matched settings for xz's generic coder would add an in→out copy;
+    /// this leg is their bare conversion loop (see xz_shim.c).
+    pub fn xz_in_place(self, encode: bool, buf: &mut [u8], pc: u32) -> usize {
+        let p = buf.as_mut_ptr();
+        // SAFETY: the converters read/write only within [p, p+len).
+        let n = unsafe {
+            let e: c_int = if encode { 1 } else { 0 };
+            match self {
+                Isa::X86 => jz_xz_x86(p, buf.len(), pc, e),
+                Isa::Arm => jz_xz_arm(p, buf.len(), pc, e),
+                Isa::ArmThumb => jz_xz_armthumb(p, buf.len(), pc, e),
+                Isa::Ppc => jz_xz_powerpc(p, buf.len(), pc, e),
+                Isa::Sparc => jz_xz_sparc(p, buf.len(), pc, e),
+                Isa::Ia64 => jz_xz_ia64(p, buf.len(), pc, e),
+            }
+        };
+        debug_assert!(n <= buf.len());
+        n
+    }
+
+    pub fn xz(self, encode: bool, data: &[u8], pc: u32) -> Vec<u8> {
+        let mut v = data.to_vec();
+        self.xz_in_place(encode, &mut v, pc);
         v
     }
 

@@ -24,7 +24,28 @@ fn main() {
 mod ffi_anchor {
     const SOURCES: [&str; 4] = ["Bra.c", "Bra86.c", "BraIA64.c", "Delta.c"];
 
+    /// The xz 5.6 simple-filter family is the second competitor the
+    /// confidence audit benches against (see `benches/ffi/xz_shim.c`).
+    /// Upstream keeps every converter static, so the shim includes the
+    /// .c files directly and only the shim TU is compiled. The defines
+    /// stand in for the generated config.h (C99 bool, 64-bit size_t,
+    /// u64 print macros).
+    const XZ_SHIM: &str = "benches/ffi/xz_shim.c";
+    const XZ_FILES: [&str; 6] = [
+        "x86.c",
+        "arm.c",
+        "armthumb.c",
+        "powerpc.c",
+        "sparc.c",
+        "ia64.c",
+    ];
+
     pub fn build() {
+        build_7zip();
+        build_xz();
+    }
+
+    fn build_7zip() {
         let dir = std::path::Path::new("external/7zip/C");
         if !dir.join("Bra.c").exists() {
             panic!(
@@ -43,6 +64,40 @@ mod ffi_anchor {
             b.file(p);
         }
         b.compile("jz_7zip_bra");
+    }
+
+    fn build_xz() {
+        let dir = std::path::Path::new("external/xz/src/liblzma/simple");
+        if !dir.join("x86.c").exists() {
+            panic!(
+                "feature `ffi-anchor` needs the xz submodule: \
+                 git submodule update --init --depth 1 external/xz"
+            );
+        }
+        let mut b = cc::Build::new();
+        b.file(XZ_SHIM)
+            .include("external/xz/src/liblzma/simple")
+            .include("external/xz/src/liblzma/common")
+            .include("external/xz/src/liblzma/api")
+            .include("external/xz/src/common")
+            // sysdefs.h without a generated config.h.
+            .define("HAVE_STDINT_H", "1")
+            .define("HAVE_INTTYPES_H", "1")
+            .define("HAVE_STDBOOL_H", "1")
+            .define("HAVE__BOOL", "1")
+            .define("SIZEOF_SIZE_T", "8")
+            // Same -O2 as the 7-Zip anchor (upstream default).
+            .opt_level(2)
+            .warnings(false)
+            .flag_if_supported("-w");
+        println!("cargo:rerun-if-changed={XZ_SHIM}");
+        for f in XZ_FILES {
+            let p = dir.join(f);
+            println!("cargo:rerun-if-changed={}", p.display());
+        }
+        println!("cargo:rerun-if-changed=external/xz/src/liblzma/simple/simple_private.h");
+        println!("cargo:rerun-if-changed=external/xz/src/liblzma/simple/simple_coder.h");
+        b.compile("jz_xz_simple");
     }
 }
 

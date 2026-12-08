@@ -51,6 +51,23 @@ fn check(isa: Isa, data: &[u8], pc: u64, what: &str) {
                 &r[at.saturating_sub(4)..(at + 8).min(r.len())],
             );
         }
+        // XZ's simple filters fold `pc` at byte granularity, like the
+        // Phase 1 backend; same aligned-pc-only comparison as the C oracle.
+        // xz's unprocessed tail (their returning count) is what the next
+        // buffer call re-processes, so whole-stream calls leave the same
+        // trailing bytes unfiltered as 7-Zip and jumpzippy do.
+        let x = isa.xz(enc, data, pc as u32);
+        if pc.is_multiple_of(pc_align(isa)) && x != r {
+            let at = x.iter().zip(&r).position(|(a, b)| a != b).unwrap_or(0);
+            panic!(
+                "{} {} vs XZ: len={} pc={pc:#x} {what}: first diff @{at} xz={:02x?} rust={:02x?}",
+                isa.name(),
+                if enc { "encode" } else { "decode" },
+                data.len(),
+                &x[at.saturating_sub(4)..(at + 8).min(x.len())],
+                &r[at.saturating_sub(4)..(at + 8).min(r.len())],
+            );
+        }
         if let Some(f) = isa.reference(enc) {
             assert!(f(data, pc) == r, "{} vs reference {what}", isa.name());
         }
