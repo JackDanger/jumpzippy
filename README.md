@@ -41,8 +41,8 @@ cargo build
 cargo test
 cargo bench --no-run   # verify bench targets compile
 
-# FFI anchor (bench/test-only 7-Zip C oracle):
-git submodule update --init --depth 1 external/7zip
+# FFI anchor (bench/test-only 7-Zip C + xz oracles):
+git submodule update --init --depth 1 external/7zip external/xz
 cargo test --release --features ffi-anchor --test ffi_oracle
 cargo bench --features ffi-anchor --bench section_grid -- arm
 ```

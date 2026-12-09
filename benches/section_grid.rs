@@ -1,5 +1,5 @@
-//! Per-section timing grid: 7-Zip C (FFI anchor) vs jumpzippy, printed as
-//! markdown for study/*.md.
+//! Per-section timing grid: 7-Zip C (FFI anchor) vs xz 5.6 (second
+//! competitor) vs jumpzippy, printed as markdown for study/*.md.
 //!
 //! `cargo bench --features ffi-anchor --bench section_grid -- [isa..] [--dir dec|enc|both] [--reps N]`
 //!
@@ -52,8 +52,8 @@ fn main() {
 
     for isa in isas {
         println!("\n### {}\n", isa.name());
-        println!("| dir | section | size | C µs | native in-place µs | api (Vec) µs | reference µs | native/C | verdict |");
-        println!("|---|---|---:|---:|---:|---:|---:|---:|:---:|");
+        println!("| dir | section | size | C µs | xz µs | native in-place µs | api (Vec) µs | reference µs | native/C | verdict |");
+        println!("|---|---|---:|---:|---:|---:|---:|---:|---:|:---:|");
         for &enc in &dirs {
             for shape in ALL_SHAPES {
                 for size in SIZES {
@@ -64,17 +64,24 @@ fn main() {
                     });
                     let ip = isa.rust_in_place(enc);
                     let rf = isa.reference(enc);
-                    let (mut c_s, mut n_s, mut a_s, mut r_s) = (vec![], vec![], vec![], vec![]);
+                    let (mut c_s, mut x_s, mut n_s, mut a_s, mut r_s) =
+                        (vec![], vec![], vec![], vec![], vec![]);
                     for &seed in &SEEDS {
                         let d = gen(isa, shape, size, seed);
                         let src = if enc { d } else { isa.c(true, &d, 0) };
                         let mut scratch = src.clone();
-                        let (mut c, mut n, mut a, mut r) = (vec![], vec![], vec![], vec![]);
+                        let (mut c, mut x, mut n, mut a, mut r) =
+                            (vec![], vec![], vec![], vec![], vec![]);
                         for _ in 0..reps {
                             scratch.copy_from_slice(&src);
                             let t = Instant::now();
                             isa.c_in_place(enc, &mut scratch, 0);
                             c.push(t.elapsed().as_secs_f64());
+                            black_box(&scratch);
+                            scratch.copy_from_slice(&src);
+                            let t = Instant::now();
+                            isa.xz_in_place(enc, &mut scratch, 0);
+                            x.push(t.elapsed().as_secs_f64());
                             black_box(&scratch);
                             if let Some(f) = ip {
                                 scratch.copy_from_slice(&src);
@@ -95,6 +102,7 @@ fn main() {
                             }
                         }
                         c_s.push(median(c));
+                        x_s.push(median(x));
                         a_s.push(median(a));
                         if !n.is_empty() {
                             n_s.push(median(n));
@@ -120,11 +128,12 @@ fn main() {
                     };
                     let ratio = nat / c;
                     println!(
-                        "| {} | {} | {} MiB | {} | {} | {} | {} | {:.2}x | {} |",
+                        "| {} | {} | {} MiB | {} | {} | {} | {} | {} | {:.2}x | {} |",
                         if enc { "enc" } else { "dec" },
                         shape.name(),
                         size >> 20,
                         us(&c_s),
+                        us(&x_s),
                         us(&n_s),
                         us(&a_s),
                         us(&r_s),
