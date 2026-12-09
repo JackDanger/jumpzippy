@@ -237,3 +237,34 @@ cloning it. #87 adds only the in-place half: `Coder::decode_owned` and
 
 The 7zippy workspace passes (248 / 0). #87 stays a draft until this PR merges,
 because 7zippy's CI clones jumpzippy `main`.
+
+### Re-measure on fresh siblings (2026-12-08)
+
+The 1.378× band above came from stale local sibling checkouts (lazippy `49ff54d`,
+lazippier `8d45a33`). Re-run on fresh GitHub clones (lazippy `4a7a6cb`, lazippier
+`246d72d`, 7zippy `main` `2fef092` vs #87 applied on it), same 12 members, median of 5:
+
+| lane | main / 7zz | #87 / 7zz | #87 / main |
+|---|---:|---:|---:|
+| lzma2 | 1.064 | 1.065 | 1.002 |
+| x86 | 1.077 | 1.040 | 0.965 |
+| arm | 1.101 | 1.060 | 0.963 |
+
+With #87 both BCJ lanes sit **below** the LZMA2-only band (1.065×). The rest of the
+distance to 1.00× is LZMA2 decode (lazippy), about 6.5 %.
+
+### The LZMA2 lane: xzippy `perf/ffi-anchor-lzma2` (2026-12-08)
+
+That remaining 6.5 % is closed in xzippy (lazippier) on branch
+`perf/ffi-anchor-lzma2`. An FFI anchor against 7-Zip's `LzmaDec.c` and
+`Asm/arm64/LzmaDecOpt.S` found the gap and measured each step; the receipts
+are in that repo's `study/ffi-anchor.md`. Same 12 members, median of 5,
+#87 on lazippier `main` vs #87 on the branch at `6cc6ec4`, two runs:
+
+| lane | lazippier main / 7zz | branch / 7zz (run 1) | branch / 7zz (run 2) |
+|---|---:|---:|---:|
+| lzma2 | 1.064 | 0.985 | 0.984 |
+| x86 | 1.037 | 0.962 | 0.962 |
+| arm | 1.055 | 0.976 | 0.982 |
+
+With #87 plus the xzippy branch, every BCJ lane decodes at or under 1.00× of 7zz.
