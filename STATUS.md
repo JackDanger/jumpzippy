@@ -16,6 +16,7 @@
 | C oracle (`tests/ffi_oracle.rs`, `--features ffi-anchor`) | ✅ all six ISAs byte-identical to 7-Zip 26.06 C on every aligned pc |
 | umbrella (7zippy `b1845fb`, scratch build) | ✅ rides the native paths unchanged: 234 passed / 0 failed; BCJ lanes ≤ LZMA2 band with the in-place hop lever ([study/census-lanes.md](study/census-lanes.md)) |
 | census BCJ lanes ≤ 1.00× 7zz | ❌ NO-GO from jumpzippy: bounded by the LZMA2 decode band (1.38× this build, 1.08× census v24) plus the umbrella hop; receipt in [study/census-lanes.md](study/census-lanes.md) |
+| bcj_x86 census decode wall (mission jza-jz-decode-1) | ✅ TELEMETRY-ONLY: gates met at 7zippy main with no code change — decode 1.05× / x 0.95× geomean vs best-7zz, byte-exact 30/30 ([study/jza-jz-decode-1.md](study/jza-jz-decode-1.md)) |
 | oracle (round-trip vs 7zz) | 🟡 x86: encode == 7zz's stored BCJ stream on the 12 census members (manual receipt, F50) |
 | SIMD optimization (Phase 2) | ✅ portable autovectorized blocks; NEON/SSE2 window mask for x86 |
 | bench | ✅ `benches/ffi_anchor.rs` (criterion vs C), `benches/section_grid.rs` (per-section vs C + xz), `scripts/census_lanes.py`, `examples/x86_wall.rs` |
